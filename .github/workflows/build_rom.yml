@@ -111,6 +111,14 @@ jobs:
         if: steps.check.outputs.skip != 'true'
         run: cat build_env >> "$GITHUB_ENV"
 
+      - name: 清理中间文件释放磁盘
+        if: steps.check.outputs.skip != 'true'
+        run: |
+          sudo rm -rf work
+          sudo rm -rf GithubRelease
+          df -h / || true
+          du -sh zip 2>/dev/null || true
+
       - name: 切分大文件（单文件 < 2GB）
         if: steps.check.outputs.skip != 'true'
         run: |
