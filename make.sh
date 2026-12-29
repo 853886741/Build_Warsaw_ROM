@@ -14,8 +14,17 @@ cd "$ROOT"
 source "$ROOT/config.sh"
 
 # 需要 root（挂载/权限/erofs 解包）
+# 注意：部分 sudo 不支持 -E（preserving the entire environment is not supported），
+# 所以这里显式把需要的环境变量传给 root 下的 make.sh。
 if [ "$(id -u)" -ne 0 ]; then
-  exec sudo -E bash "$ROOT/make.sh" "$@"
+  exec sudo env \
+    ROM_URL="${ROM_URL:-}" \
+    TAG_SUFFIX="${TAG_SUFFIX:-}" \
+    OTA_DEVICE="${OTA_DEVICE:-}" \
+    OTA_VERSION="${OTA_VERSION:-}" \
+    OTA_WARNING="${OTA_WARNING:-}" \
+    OS_VERSION="${OS_VERSION:-}" \
+    bash "$ROOT/make.sh" "$@"
 fi
 
 ROM_URL="${ROM_URL:-${1:-}}"
