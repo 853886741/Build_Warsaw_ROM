@@ -114,15 +114,16 @@ jobs:
       - name: 切分大文件（单文件 < 2GB）
         if: steps.check.outputs.skip != 'true'
         run: |
-          mkdir -p GithubRelease
-          split -b 1536M -d "zip/${rom_name}" "GithubRelease/${rom_name}."
-          ls -lh GithubRelease
+          OUT="$RUNNER_TEMP/GithubRelease"
+          rm -rf "$OUT"; mkdir -p "$OUT"
+          split -b 1536M -d "zip/${rom_name}" "$OUT/${rom_name}."
+          ls -lh "$OUT"
 
       - name: 上传到 GitHub Release
         if: ${{ steps.check.outputs.skip != 'true' && (github.event_name != 'workflow_dispatch' || inputs.UPLOAD_GITHUB) }}
         uses: ncipollo/release-action@v1
         with:
-          artifacts: "GithubRelease/*"
+          artifacts: "${{ runner.temp }}/GithubRelease/*"
           name: ${{ env.release_tag }}
           tag: ${{ env.release_tag }}
           bodyFile: "file.log"
