@@ -1,0 +1,53 @@
+# ============================================================
+# 精简列表（A 档：广告/统计/云控/小游戏/推广）
+# 一行一个 images 下的相对路径；构建时 rm -rf images/<路径>
+# 不存在的路径会被忽略，不会报错。完整说明见 files/debloat_list.md
+# ============================================================
+
+# --- 广告/统计/云控类 ---
+product/app/AnalyticsCore
+product/app/HybridPlatform
+product/app/MiTrustService
+product/app/MIUIgreenguard
+system_ext/app/MSA
+system_ext/priv-app/MSA
+system_ext/app/com.miui.msa
+system_ext/priv-app/com.miui.msa
+product/app/MSA
+product/priv-app/MSA
+
+# --- 小游戏/商城/阅读/邮件/虚拟卡 ---
+product/priv-app/MiniGameService
+product/data-app/MIUIGameCenter
+product/data-app/MIUIYoupin
+product/data-app/MiShop
+product/data-app/MIService
+product/data-app/MIUIDuokanReader
+product/data-app/MIUIEmail
+product/data-app/MIUIVirtualSim
+product/data-app/OS2VipAccount
+product/data-app/MIGalleryLockscreen
+
+# --- 第三方输入法（若你只用系统输入法就删）---
+product/app/SogouIME
+product/data-app/BaiduIME
+product/data-app/iFlytekIME
+
+# --- 安全输入法 ---
+product/app/MIUISecurityInputMethod
+
+# --- 官方浏览器：Via 自动替换成功时会自动删，这里不写避免无浏览器 ---
+# product/priv-app/MIUIBrowser
+# product/app/MIUIBrowser
+
+# ============================================================
+# B 档：可选（按需取消注释）
+# ============================================================
+# product/data-app/Health
+# product/data-app/MIUIMusicT
+# product/data-app/MIUIVideo
+# product/data-app/MIUIHuanji
+# product/data-app/SmartHome
+# product/data-app/MIUIXiaoAiSpeechEngine
+# product/data-app/MIpay
+# product/data-app/MIUINewHome_Removable

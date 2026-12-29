@@ -1,0 +1,51 @@
+# ============================================================
+# K90U (warsaw) 官改属性 —— 按酷安@江南烟雨断桥殇 公开特性清单可脚本化的部分
+# 构建时 append 到 images/mi_ext/etc/build.prop
+#（若该机型没有 mi_ext 分区，则 append 到 system 的 build.prop）
+# ============================================================
+
+# ---- 刷新率 / 高刷（对齐：全局 120Hz、自定义高刷档位）----
+persist.sys.smartpower.limit.normal.max.refresh.rate.enable=true
+persist.sys.smartpower.limit.normal.max.refresh.rate.support=120
+persist.sys.smartpower.limit.max.refresh.rate=120
+ro.vendor.mi_sf.aod_mode_ddic_refresh_rate=1
+ro.vendor.display.primary_idle_refresh_rate=60,1:10
+
+# ---- 游戏音效 / 快充 / 扬声器清理 ----
+ro.vendor.audio.game.effect=true
+persist.vendor.accelerate.charge=true
+ro.vendor.audio.clean_speaker=true
+
+# ---- 关闭 ramdump / 离线日志 / 蓝牙日志（对齐：关闭 ramdump）----
+ro.logdumpd.enabled=0
+persist.sys.offlinelog.kernel=false
+persist.sys.offlinelog.logcat=false
+persist.sys.offlinelog.logcatkernel=false
+vendor.bluetooth.startbtlogger=false
+persist.logd.size=65536
+persist.logd.size.crash=1M
+persist.logd.size.radio=1M
+persist.logd.size.system=1M
+log.tag.stats_log=OFF
+ro.logd.size=64K
+ro.logd.size.stats=64K
+
+# ---- Dex2oat 核心分配调整 / 首用编译（对齐：Dex2oat 核心分配）----
+persist.miui.dexopt.first_use=true
+dalvik.vm.enable_pr_dexopt=true
+dalvik.vm.boot-dex2oat-cpu-set=0,1,2,3,4,5,6,7
+dalvik.vm.background-dex2oat-cpu-set=0,1,2,3,4,5,6,7
+
+# ---- 调试关 / 性能 ----
+ro.lmk.debug=false
+ro.kernel.android.checkjni=0
+ro.kernel.checkjni=0
+sys.miui.ndcd=off
+persist.mm.enable.prefetch=false
+debug.sqlite.wal.syncmode=OFF
+debug.sqlite.journalmode=OFF
+
+# ---- 可选：伪装 AVB 状态（部分 App 检测用；刷前自行评估）----
+# ro.boot.flash.locked=1
+# ro.boot.verifiedbootstate=green
+# ro.secureboot.lockstate=locked

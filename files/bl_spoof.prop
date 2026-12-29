@@ -1,0 +1,13 @@
+# ============================================================
+# 伪装 BL 锁状态（参考 myron 同类官改的假 AVB 属性）
+# BL_SPOOF=1 时由 make.sh 追加到 system_ext(或 mi_ext) build.prop
+# 注意：只是属性层面伪装，无法骗过所有强校验 App/游戏；自行评估。
+# ============================================================
+ro.boot.flash.locked=1
+ro.boot.verifiedbootstate=green
+ro.secureboot.lockstate=locked
+ro.boot.vbmeta.device_state=locked
+ro.boot.vbmeta.avb_version=1.0
+ro.boot.vbmeta.hash_alg=sha256
+ro.boot.secureboot=1
+ro.boot.vbmeta.invalidate_on_error=yes

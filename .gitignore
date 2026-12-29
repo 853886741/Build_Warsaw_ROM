@@ -1,0 +1,26 @@
+work/
+zip/
+GithubRelease/
+build_env
+file.log
+*.zip
+tools/7zzs
+tools/payload_extract
+tools/extract.erofs
+tools/mkfs.erofs
+tools/lpmake
+tools/magiskboot
+tools/lpunpack.py
+tools/e2fsdroid
+tools/mke2fs
+tools/*.pyc
+tools/ksu_lkm_patch/
+__pycache__/
+
+# 构建时自动下载的产物（不提交）
+files/apks/Via.apk
+work_apk/
+apk_patch/keystore/
+via.env
+work_services/
+apk_patch/tools/

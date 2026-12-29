@@ -1,0 +1,131 @@
+name: Build Warsaw ROM
+
+on:
+  workflow_dispatch:
+    inputs:
+      DEVICE:
+        description: "目标机型：k90u（优先）/ k100 / warsaw"
+        type: choice
+        options: [k90u, k100, warsaw]
+        default: k90u
+      URL:
+        description: "手动指定 OTA 直链（留空 = 自动获取最新稳定版完整包）"
+        required: false
+        default: ""
+      ALLOW_K100_FALLBACK:
+        description: "K90U 没有可用新包时，允许用 K100 固件构建（会自动加 k100 标注）"
+        type: boolean
+        default: true
+      TAG_SUFFIX:
+        description: "版本标签后缀（可空；不能有空格/特殊字符）"
+        required: false
+        default: ""
+      UPLOAD_GITHUB:
+        description: "是否上传到 GitHub Release"
+        type: boolean
+        default: true
+  # 每天 UTC 20:00（北京时间 04:00）自动检查最新稳定版并构建；
+  # 该版本已存在 Release 则自动跳过。
+  schedule:
+    - cron: "0 20 * * *"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 最大化构建空间
+        uses: easimon/maximize-build-space@master
+        with:
+          swap-size-mb: 8192
+          root-reserve-mb: 8192
+          temp-reserve-mb: 2048
+          remove-dotnet: "true"
+          remove-android: "true"
+          remove-haskell: "true"
+          remove-codeql: "true"
+
+      - name: 检出仓库
+        uses: actions/checkout@v4
+
+      - name: 安装依赖
+        run: |
+          sudo timedatectl set-timezone Asia/Shanghai
+          sudo apt-get update
+          sudo apt-get install -y python3 python3-pip aria2 p7zip-full zstd xxd default-jre-headless apktool zipalign
+          python3 -m pip install --upgrade protobuf
+
+      - name: 准备工具（首次自动下载）
+        run: bash tools/fetch_tools.sh
+
+      - name: 解析最新 OTA
+        id: ota
+        env:
+          DEVICE: ${{ github.event.inputs.DEVICE || 'k90u' }}
+          URL_OVERRIDE: ${{ github.event.inputs.URL || '' }}
+          ALLOW_K100: ${{ github.event.inputs.ALLOW_K100_FALLBACK || 'true' }}
+        run: |
+          set -euo pipefail
+          if [ -n "$URL_OVERRIDE" ]; then
+            VER="$(basename "$(dirname "${URL_OVERRIDE%%\?*}")")"
+            {
+              echo "ota_url=$URL_OVERRIDE"
+              echo "ota_version=$VER"
+              echo "ota_device=MANUAL"
+              echo "ota_warning="
+              echo "ota_release_tag=$VER"
+            } >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          ARGS=(--device "$DEVICE" --env-file ota.env --json-out ota.json)
+          if [ "$ALLOW_K100" = "true" ]; then ARGS+=(--allow-k100); fi
+          python3 ota_fetch.py "${ARGS[@]}"
+          cat ota.env >> "$GITHUB_OUTPUT"
+
+      - name: 定时任务：版本已存在则跳过
+        id: check
+        if: github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "${{ steps.ota.outputs.ota_release_tag }}" >/dev/null 2>&1; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "::notice::版本 ${{ steps.ota.outputs.ota_release_tag }} 已经构建过，跳过"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: 构建官改 ROM
+        if: steps.check.outputs.skip != 'true'
+        env:
+          ROM_URL: ${{ steps.ota.outputs.ota_url }}
+          TAG_SUFFIX: ${{ github.event.inputs.TAG_SUFFIX || '' }}
+          OTA_VERSION: ${{ steps.ota.outputs.ota_version }}
+          OTA_DEVICE: ${{ steps.ota.outputs.ota_device }}
+          OTA_WARNING: ${{ steps.ota.outputs.ota_warning }}
+        run: bash make.sh
+
+      - name: 读取构建信息
+        if: steps.check.outputs.skip != 'true'
+        run: cat build_env >> "$GITHUB_ENV"
+
+      - name: 切分大文件（单文件 < 2GB）
+        if: steps.check.outputs.skip != 'true'
+        run: |
+          mkdir -p GithubRelease
+          split -b 1536M -d "zip/${rom_name}" "GithubRelease/${rom_name}."
+          ls -lh GithubRelease
+
+      - name: 上传到 GitHub Release
+        if: ${{ steps.check.outputs.skip != 'true' && (github.event_name != 'workflow_dispatch' || inputs.UPLOAD_GITHUB) }}
+        uses: ncipollo/release-action@v1
+        with:
+          artifacts: "GithubRelease/*"
+          name: ${{ env.release_tag }}
+          tag: ${{ env.release_tag }}
+          bodyFile: "file.log"
+          allowUpdates: true
+          artifactErrorsFailBuild: true
+          token: ${{ secrets.GITHUB_TOKEN }}
